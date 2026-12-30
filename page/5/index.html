@@ -35,7 +35,7 @@
 
   
   
-<meta name="generator" content="Hexo 6.3.0"></head>
+<meta name="generator" content="Hexo 8.1.1"></head>
 
 <body>
   <div id="container">
@@ -79,6 +79,206 @@
       <div class="outer">
         <section id="main">
   
+    <article id="post-請AI協助我開發-part03" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2025/08/26/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part03/" class="article-date">
+  <time class="dt-published" datetime="2025-08-26T03:07:34.000Z" itemprop="datePublished">2025-08-26</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2025/08/26/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part03/">請AI協助我開發-part03</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="減肥紀錄網站資料庫-part03-運動項目與卡路里計算"><a href="#減肥紀錄網站資料庫-part03-運動項目與卡路里計算" class="headerlink" title="減肥紀錄網站資料庫-part03-運動項目與卡路里計算"></a>減肥紀錄網站資料庫-part03-運動項目與卡路里計算</h2><p>接著要構思第三個table，運動項目與卡路里的計算<br>其實這部分的內容我有想寫在前端頁面中，但是這樣可擴展性就會比較差一點<br>而且運動減肥的項目千百種，如果不設計能動態資訊，這樣資料永遠都更新不完</p>
+<p>接著是欄位的設計<br>pk先暫定為運動項目名稱<br>接著是該運動的強度(可null)，<br>還有運動計量單位，像是時間、距離或是次數<br>最後是消耗的卡路里，為了管理記錄還要有修改人以及修改日期的欄位<br>但是這就會出現另一個問題，運動項目名稱會重複<br>就表示這不適合作pk，pk必須選擇其他項目或是獨立的no</p>
+<p>把我的規劃拿去問問AI，並得到肯定的回覆，並為我建立了table創建的語法</p>
+<ul>
+<li>Table 設計建議：exercise_type<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">CREATE TABLE exercise_type (</span><br><span class="line">    id INT AUTO_INCREMENT PRIMARY KEY,       -- 流水號，PK</span><br><span class="line">    name VARCHAR(50) NOT NULL,               -- 運動名稱 (跑步、深蹲、游泳…)</span><br><span class="line">    intensity ENUM(&#x27;light&#x27;,&#x27;medium&#x27;,&#x27;high&#x27;) NULL, -- 強度，可為空</span><br><span class="line">    unit ENUM(&#x27;time&#x27;,&#x27;distance&#x27;,&#x27;count&#x27;) NOT NULL, -- 計量單位</span><br><span class="line">    calories_per_unit DECIMAL(10,2) NOT NULL, -- 每單位消耗卡路里</span><br><span class="line">    updated_by VARCHAR(50) NOT NULL,         -- 修改人</span><br><span class="line">    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP</span><br><span class="line">                                            ON UPDATE CURRENT_TIMESTAMP</span><br><span class="line">);</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p>而且updated_at的欄位設計得比我想的還要完整，<br>如果沒有特別指定 updated_at，系統會自動填入「當下的時間」<br>當這筆資料被更新時（例如修改了運動名稱或卡路里數值），系統會自動把 updated_at 改成「當下的時間」。<br>這樣就不用額外去寫日期</p>
+<p>此外他還建議我要不要再多一個欄位是建立時間</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">CREATE TABLE exercise_types (</span><br><span class="line">    id INT AUTO_INCREMENT PRIMARY KEY,           -- 運動項目代號</span><br><span class="line">    name VARCHAR(100) NOT NULL,                  -- 運動名稱</span><br><span class="line">    intensity ENUM(&#x27;light&#x27;,&#x27;medium&#x27;,&#x27;high&#x27;) NULL, -- 強度，可為空</span><br><span class="line">    unit ENUM(&#x27;time&#x27;, &#x27;distance&#x27;, &#x27;count&#x27;) NOT NULL, -- 計量單位</span><br><span class="line">    calories_per_unit DECIMAL(6,2) NOT NULL,     -- 每單位消耗的卡路里</span><br><span class="line">    updated_by VARCHAR(50) NOT NULL,             -- 修改人</span><br><span class="line">    </span><br><span class="line">    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,   -- 建立時間</span><br><span class="line">    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP </span><br><span class="line">                                    ON UPDATE CURRENT_TIMESTAMP -- 最後修改時間</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>感覺要加一個描述，關於該運動項目的說明像是強度標準之類的，<br>不然無法客觀判定這項運動的強度為何？會增加使用者的誤判狀況<br>像是跑步的速率標準就需要客觀的依據，來區分消耗卡路里的量</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">CREATE TABLE exercise_types (</span><br><span class="line">    id INT AUTO_INCREMENT PRIMARY KEY,           -- 運動項目代號</span><br><span class="line">    name VARCHAR(100) NOT NULL,                  -- 運動名稱</span><br><span class="line">    intensity ENUM(&#x27;light&#x27;,&#x27;medium&#x27;,&#x27;high&#x27;) NULL, -- 強度，可為空</span><br><span class="line">    unit ENUM(&#x27;time&#x27;, &#x27;distance&#x27;, &#x27;count&#x27;) NOT NULL, -- 計量單位</span><br><span class="line">    calories_per_unit DECIMAL(6,2) NOT NULL,     -- 每單位消耗的卡路里</span><br><span class="line">    description TEXT NULL,                  -- 運動描述或強度標準</span><br><span class="line">    updated_by VARCHAR(50) NOT NULL,             -- 修改人</span><br><span class="line">    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,   -- 建立時間</span><br><span class="line">    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP </span><br><span class="line">                                    ON UPDATE CURRENT_TIMESTAMP -- 最後修改時間</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>目前還不考慮將體重納入計算內，感覺會讓計算變得很複雜<br>現階段先把基本的功能實現，後續如果要補強在逐一處理</p>
+<p>這樣三個table規劃完成了，之後就是API的規劃與應用</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://nikiweikame.github.io/2025/08/26/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part03/" data-id="cuidWgwG94Z-6vacFkgNBs0Eg" data-title="請AI協助我開發-part03" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/back-end/" rel="tag">back-end</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-請AI協助我開發-part02" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2025/08/21/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part02/" class="article-date">
+  <time class="dt-published" datetime="2025-08-21T05:44:18.000Z" itemprop="datePublished">2025-08-21</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2025/08/21/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part02/">請AI協助我開發-part02</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="減肥紀錄網站資料庫-part01-帳號管理"><a href="#減肥紀錄網站資料庫-part01-帳號管理" class="headerlink" title="減肥紀錄網站資料庫-part01-帳號管理"></a>減肥紀錄網站資料庫-part01-帳號管理</h2><p>不管是透過線上的資料庫或是本機的機料庫，我都需要設計一個這個網站需要的資料庫資料，<br>如果可以的話，我希望能分三種模式，<br>第一種是本地建立的資料庫，也就是自記開發API來串接錢後端<br>第二種是運用線上資料庫，透過該網站提供的API來串接線上資料庫，達成資料皆換<br>第三種就是僅在本地使用，將內容儲存在瀏覽器的內部站純空間，不過資料儲存受瀏覽器的約約數比較沒有長久性</p>
+<p>首先進入我的網頁，必須先註冊&#x2F;登入才能建立&#x2F;讀取個人的資料<br>就要有帳號管理的table<br>pk欄位就設定帳號<br>再來就是密碼、帳號狀態</p>
+<p>安全規範設置<br>登入時要顯示出上次登入的日期，讓使用者查核是否有異常登入狀況，<br>再來要記錄密碼使用是否超過三個月，所以table上還要有上次密碼變更日期<br>如果超過三個月要提醒是否更換密碼或是沿用舊密碼</p>
+<p>後來想到，要怎麼稱呼使用者，總不能用帳號來稱呼使用者，所以要在欄位加上暱稱的欄位</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">CREATE TABLE users (</span><br><span class="line">    user_id VARCHAR(50) PRIMARY KEY, -- 帳號（主鍵）</span><br><span class="line">    password_hash VARCHAR(255) NOT NULL, -- 加密後的密碼</span><br><span class="line">    nickname VARCHAR(50), -- 暱稱</span><br><span class="line">    status ENUM(&#x27;active&#x27;, &#x27;inactive&#x27;, &#x27;locked&#x27;) DEFAULT &#x27;active&#x27;, -- 帳號狀態</span><br><span class="line">    last_login_at DATETIME, -- 上次登入時間</span><br><span class="line">    password_changed_at DATETIME -- 上次密碼變更時間</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<h2 id="減肥紀錄網站資料庫-part02-資料紀錄"><a href="#減肥紀錄網站資料庫-part02-資料紀錄" class="headerlink" title="減肥紀錄網站資料庫-part02-資料紀錄"></a>減肥紀錄網站資料庫-part02-資料紀錄</h2><p>再來就是核心的功能，要記錄使用者運動記錄以及消耗的卡路里<br>首先是pk這個就沒有特定的項目就用no來表示，讓系統自動填入<br>之後就是使用者id，以及記錄的時間要區分年月日年月日各一個欄位，後續篩選比較方便<br>這部分要問問AI通常會用什麼方式做記錄</p>
+<p>AI回答<br>如果是設計資料庫的話，通常會這樣考量：</p>
+<p>直接用一個 DATETIME 或 DATE 欄位</p>
+<p>資料庫（例如 MySQL、PostgreSQL）原生支援 DATE &#x2F; DATETIME 型別，可以同時儲存年月日（甚至時分秒）。</p>
+<p>篩選的時候可以透過 SQL 函數抽取特定部分，例如：</p>
+<p>SELECT * FROM record WHERE YEAR(record_time) &#x3D; 2025;<br>SELECT * FROM record WHERE MONTH(record_time) &#x3D; 8;</p>
+<p>這樣比較直覺，程式處理也方便。</p>
+<p>把年、月、日分開各一個欄位</p>
+<p>好處：後續要做篩選、統計（例如月報表、年報表）可能會快一點，不需要額外用函數拆解日期。</p>
+<p>壞處：資料冗長（要三個欄位）、維護比較麻煩，尤其跨日期計算（例如計算兩次運動相隔幾天）會很不方便。</p>
+<p>👉 一般業界做法：</p>
+<p>建議用一個 DATE &#x2F; DATETIME 欄位就好，必要時再透過 SQL 或應用層把年月日拆出來。</p>
+<p>如果真的很常用到「只看年月日各自的篩選」，可以額外建立 索引或是產生計算欄位（Generated Column）來加速查詢，而不是一開始就拆成三個欄位。</p>
+<p>這個回答時墳具有建設，也彌補了我經驗上的不足，這樣欄位就只剩下no、使用者id跟日期</p>
+<p>之後就是要記錄的運動項目，運動的次數或是時間，再來就是消耗的卡路里三個的欄位</p>
+<p>拿著我規劃的結果問問AI看看還有什麼需要補足的地方</p>
+<p>AI回答：</p>
+<ul>
+<li>運動次數&#x2F;時間的設計</li>
+</ul>
+<p>「次數」和「時間」本質上是不同單位（整數次數 vs. 時間長度）。</p>
+<p>如果都塞在一個欄位，未來處理會麻煩（例如統計「總時長」或「總次數」會混在一起）。</p>
+<p>建議改成兩個欄位：</p>
+<p>duration_minutes（運動時間，分鐘數）</p>
+<p>reps（次數，若不適用則填 NULL）</p>
+<ul>
+<li>日期欄位</li>
+</ul>
+<p>如果只記錄「一天一筆」就用 DATE。</p>
+<p>如果要記錄「一天多筆」（例如早上跑步，晚上游泳），建議用 DATETIME，這樣才能區分時間點。</p>
+<p>運動次數&#x2F;時間的設計，建議我把欄位分開，這樣我區分為時長，距離以及次數三項</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">CREATE TABLE exercise_record (</span><br><span class="line">    id INT AUTO_INCREMENT PRIMARY KEY,</span><br><span class="line">    user_id VARCHAR(50) NOT NULL,</span><br><span class="line">    exercise_type_id INT NOT NULL,   -- 運動種類（跑步、舉重、瑜伽…）</span><br><span class="line">    record_time DATETIME NOT NULL,   -- 紀錄時間</span><br><span class="line">    duration_minutes DECIMAL(10,2) NULL, -- 運動時間（分鐘）</span><br><span class="line">    distance_km DECIMAL(10,2) NULL,      -- 運動距離（公里）</span><br><span class="line">    count INT NULL,                        -- 次數（舉重、深蹲等）</span><br><span class="line">    calories INT NOT NULL,                -- 消耗卡路里</span><br><span class="line">    FOREIGN KEY (user_id) REFERENCES users(user_id)</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>這樣兩個核心table就完成了，隨然中間出了點小問題<br>像是user_id欄位的屬性沒有一致，導致創建時出現型態不同 → MySQL 3780 錯誤</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://nikiweikame.github.io/2025/08/21/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part02/" data-id="cuidbCzoN6hdGOComgzJzG8T0" data-title="請AI協助我開發-part02" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/back-end/" rel="tag">back-end</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-請AI協助我開發-part01" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2025/08/20/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part01/" class="article-date">
+  <time class="dt-published" datetime="2025-08-20T03:00:12.000Z" itemprop="datePublished">2025-08-20</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2025/08/20/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part01/">請AI協助我開發-part01</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="實作是最好的技術磨練"><a href="#實作是最好的技術磨練" class="headerlink" title="實作是最好的技術磨練"></a>實作是最好的技術磨練</h2><p>需求是進步的起點，我想要展現自己所學的技術，增進自己的價值，<br>但我應該如何呈現自身的價值，我試著問問AI能給予我些建議</p>
+<p>Q:我不知道要開發什麼，最好是可以讓我放在自己的履歷上的作品<br>A:</p>
+<p>履歷作品要達到什麼效果？</p>
+<p>能展現技術能力（不只是 Hello World）<br>有實際用途（讓 HR&#x2F;主管一眼看出來你真的做過完整專案）<br>代碼結構清晰、容易展示（最好有 Github Repo、線上 Demo）<br>有一點點亮點（比單純的 CRUD 多一點，像是搜尋、圖表、登入系統）</p>
+<p>這分析挺明確的，也點出了這方面的作品應該要有什麼樣的特點，<br>這也彌補了我的一些缺點，我大概知道要做什麼，但是為什麼要這樣做，<br>或是這能帶給自己有什麼好處我卻一蓋不知，只知道大家都這樣做，先跟著潮流走，<br>經過AI的分析，可以明確的知道<br>What should I do? and Why should I do?</p>
+<p>AI稱呼太麻煩了，中英切換有點懶，後續內文會用愛醬做稱呼</p>
+<p>接著愛醬給了我五個選項，分別是</p>
+<ol>
+<li>個人履歷網站（加後台管理）</li>
+<li>任務管理系統（Todo + 協作）</li>
+<li>部落格系統（有 Markdown 編輯器）</li>
+<li>小型電商網站</li>
+<li>資料視覺化平台</li>
+</ol>
+<p>並給予我製作的順序，1 &gt; 2&#x2F;3 &gt; 4&#x2F;5</p>
+<p>我想個人履歷網站，我目前對上面要放什麼東西在上面沒有明確的想法，<br>也許我沒有那麼明白自己能做到什麼程度，目前我還沒有把握將自己能力具體化呈現</p>
+<p>但是愛醬給了我一個很棒的方向，並結合我目前想要做的東西，<br>我想做一個減肥的紀錄網站，註冊需要輸入自己的身高體重等數據，之後每天上傳運動的內容，此時會計算消耗多少卡路里，<br>還可以更新自己的體重數據，可以新增運動的項目與消耗卡路里的量</p>
+<p>愛醬對於我決定的方向，分析優劣之後，並補上更完整的藍圖</p>
+<p>不過也建議我先做最小可行性版本(英語：minimum viable product, MVP)<br>先把下面的核心功能做出來</p>
+<ol>
+<li>註冊 &#x2F; 登入</li>
+<li>新增運動紀錄（消耗卡路里計算）</li>
+<li>體重輸入 + 折線圖顯示</li>
+</ol>
+<p>方向決定好了，之後就是逐步實作的環節。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://nikiweikame.github.io/2025/08/20/%E8%AB%8BAI%E5%8D%94%E5%8A%A9%E6%88%91%E9%96%8B%E7%99%BC-part01/" data-id="cuidZREhXWqDXhqCIxeEk4w-f" data-title="請AI協助我開發-part01" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/back-end/" rel="tag">back-end</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
     <article id="post-8-18日記" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
     <a href="/2025/08/18/8-18%E6%97%A5%E8%A8%98/" class="article-date">
@@ -119,7 +319,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/08/18/8-18%E6%97%A5%E8%A8%98/" data-id="cmegly8n10000zm8z2siq0rh7" data-title="8/18日記" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/08/18/8-18%E6%97%A5%E8%A8%98/" data-id="cuidJnGMDoamrRodm8NzaHX1M" data-title="8/18日記" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -183,7 +383,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/08/15/%E5%BE%8C%E7%AB%AF%E5%B7%A5%E7%A8%8B%E5%B8%AB%E5%9F%BA%E7%A4%8E%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B/" data-id="cmeclbo4600002e8z7y4m5wgs" data-title="後端工程師基礎工作流程" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/08/15/%E5%BE%8C%E7%AB%AF%E5%B7%A5%E7%A8%8B%E5%B8%AB%E5%9F%BA%E7%A4%8E%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B/" data-id="cuid78Ja6ylNSVDBe6E8Joy1n" data-title="後端工程師基礎工作流程" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -241,7 +441,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/08/12/%E8%B3%87%E6%96%99%E5%BA%AB%E5%BB%BA%E7%AB%8B-2025-08-12/" data-id="cme8961z300042w8z6grg5ima" data-title="資料庫建立-2025.08.12" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/08/12/%E8%B3%87%E6%96%99%E5%BA%AB%E5%BB%BA%E7%AB%8B-2025-08-12/" data-id="cuid9Bct0szPhDmJ_9P1VWJLm" data-title="資料庫建立-2025.08.12" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -316,7 +516,7 @@ phpinfo();
 <p>存為 greet.php，然後訪問 <a target="_blank" rel="noopener" href="http://localhost:8000/greet.php?name=Alice">http://localhost:8000/greet.php?name=Alice</a> ，會顯示「Hello, Alice!」。</p>
 <p>實作：<br>建立greet.php 檔案，內容如上面所述，<br>我分別使用<br><a target="_blank" rel="noopener" href="http://localhost:8000/greet.php">http://localhost:8000/greet.php</a> 與 <a target="_blank" rel="noopener" href="http://localhost:8000/greet.php?name=Alice">http://localhost:8000/greet.php?name=Alice</a> 各別訪問一次<br>分別得到「Hello, Guest!」與「Hello, Alice!」</p>
 <p>範例 3：簡單 API<br>以下是一個簡單的 RESTful API，返回 JSON 格式資料：<br>php&lt;?php<br>header(‘Content-Type: application&#x2F;json’);</p>
-<p>&#x2F;&#x2F; 模擬資料<br>$data &#x3D; [<br>    ‘id’ &#x3D;&gt; 1,<br>    ‘name’ &#x3D;&gt; ‘John Doe’,<br>    ‘email’ &#x3D;&gt; ‘<a href="mailto:&#x6a;&#x6f;&#104;&#110;&#x40;&#x65;&#x78;&#97;&#109;&#x70;&#108;&#101;&#x2e;&#x63;&#111;&#109;">&#x6a;&#x6f;&#104;&#110;&#x40;&#x65;&#x78;&#97;&#109;&#x70;&#108;&#101;&#x2e;&#x63;&#111;&#109;</a>‘<br>];</p>
+<p>&#x2F;&#x2F; 模擬資料<br>$data &#x3D; [<br>    ‘id’ &#x3D;&gt; 1,<br>    ‘name’ &#x3D;&gt; ‘John Doe’,<br>    ‘email’ &#x3D;&gt; ‘<a href="mailto:&#x6a;&#x6f;&#104;&#110;&#x40;&#x65;&#x78;&#97;&#x6d;&#x70;&#108;&#101;&#46;&#x63;&#111;&#x6d;">&#x6a;&#x6f;&#104;&#110;&#x40;&#x65;&#x78;&#97;&#x6d;&#x70;&#108;&#101;&#46;&#x63;&#111;&#x6d;</a>‘<br>];</p>
 <p>&#x2F;&#x2F; 回傳 JSON<br>echo json_encode($data);<br>?&gt;</p>
 <p>存為 api.php，訪問 <a target="_blank" rel="noopener" href="http://localhost:8000/api.php%EF%BC%8C%E6%9C%83%E5%BE%97%E5%88%B0">http://localhost:8000/api.php，會得到</a> JSON 格式的資料。</p>
 <p>延伸：什麼是RESTful API ?</p>
@@ -357,7 +557,7 @@ phpinfo();
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/08/07/%E7%94%A8AI%E5%AD%B8%E7%BF%92%E4%BC%BA%E6%9C%8D%E5%99%A8%E6%9E%B6%E8%A8%ADby%20PHP/" data-id="cme8961z200032w8z6nlz7ahw" data-title="用AI學習伺服器架設by PHP-2025.08.07" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/08/07/%E7%94%A8AI%E5%AD%B8%E7%BF%92%E4%BC%BA%E6%9C%8D%E5%99%A8%E6%9E%B6%E8%A8%ADby%20PHP/" data-id="cuideF-0Sjo4WohCTBtulSD7e" data-title="用AI學習伺服器架設by PHP-2025.08.07" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -415,7 +615,7 @@ phpinfo();
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/08/06/%E4%BD%95%E8%AC%82%E5%BE%8C%E7%AB%AF-2025-08-06/" data-id="cme8961z000012w8zd4s3ah5h" data-title="何謂後端-2025.08.06" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/08/06/%E4%BD%95%E8%AC%82%E5%BE%8C%E7%AB%AF-2025-08-06/" data-id="cuidBPs251eEeWNSBdreTV4GD" data-title="何謂後端-2025.08.06" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -460,7 +660,7 @@ phpinfo();
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/08/05/%E7%B5%90%E6%9D%9F%E4%BA%86%E4%B8%80%E6%AE%B5%E6%BC%AB%E9%95%B7%E7%9A%84%E8%81%B7%E6%A5%AD%E5%88%9D%E9%AB%94%E9%A9%97/" data-id="cme8961z400082w8zfu5l9nak" data-title="結束了一段漫長的職業初體驗" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/08/05/%E7%B5%90%E6%9D%9F%E4%BA%86%E4%B8%80%E6%AE%B5%E6%BC%AB%E9%95%B7%E7%9A%84%E8%81%B7%E6%A5%AD%E5%88%9D%E9%AB%94%E9%A9%97/" data-id="cuidn5kfU2h3NNc3Wi-RrAVbM" data-title="結束了一段漫長的職業初體驗" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -502,7 +702,7 @@ phpinfo();
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2023/06/07/%E9%80%99%E6%98%AF%E8%87%AA%E8%A3%BD%E9%83%A8%E8%90%BD%E6%A0%BC%E7%9A%84%E9%96%8B%E5%A7%8B/" data-id="cme8961z300052w8z7q9oel7l" data-title="這是自製部落格的開始" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2023/06/07/%E9%80%99%E6%98%AF%E8%87%AA%E8%A3%BD%E9%83%A8%E8%90%BD%E6%A0%BC%E7%9A%84%E9%96%8B%E5%A7%8B/" data-id="cuid-P4xDgFc9F7J7czTxXKWr" data-title="這是自製部落格的開始" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -516,64 +716,11 @@ phpinfo();
 
 
   
-    <article id="post-hello-world" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2023/06/06/hello-world/" class="article-date">
-  <time class="dt-published" datetime="2023-06-06T09:20:58.000Z" itemprop="datePublished">2023-06-06</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2023/06/06/hello-world/">Hello World</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>Welcome to <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a target="_blank" rel="noopener" href="https://hexo.io/docs/">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a target="_blank" rel="noopener" href="https://hexo.io/docs/troubleshooting.html">troubleshooting</a> or you can ask me on <a target="_blank" rel="noopener" href="https://github.com/hexojs/hexo/issues">GitHub</a>.</p>
-<h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo new <span class="string">&quot;My New Post&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/writing.html">Writing</a></p>
-<h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo server</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/server.html">Server</a></p>
-<h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo generate</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/generating.html">Generating</a></p>
-<h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo deploy</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/one-command-deployment.html">Deployment</a></p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2023/06/06/hello-world/" data-id="cme8961yy00002w8zfad44a35" data-title="Hello World" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/start/" rel="tag">start</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
 
 
   <nav id="page-nav">
     
-    <a class="extend prev" rel="prev" href="/page/4/">&laquo; zurück</a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="page-number current">5</span>
+    <a class="extend prev" rel="prev" href="/page/4/">&laquo; zurück</a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="page-number current">5</span><a class="page-number" href="/page/6/">6</a><a class="extend next" rel="next" href="/page/6/">weiter &raquo;</a>
   </nav>
 
 </section>
@@ -606,7 +753,7 @@ phpinfo();
   <div class="widget-wrap">
     <h3 class="widget-title">Archiv</h3>
     <div class="widget">
-      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/12/">December 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/11/">November 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/10/">October 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/09/">September 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/08/">August 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2023/06/">June 2023</a></li></ul>
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/12/">December 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/11/">November 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/10/">October 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/09/">September 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/08/">August 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2023/06/">June 2023</a></li></ul>
     </div>
   </div>
 
@@ -619,23 +766,23 @@ phpinfo();
       <ul>
         
           <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/">用AI做影片壓縮工具</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E9%9B%99%E6%9B%86%E7%94%9F%E6%97%A5APP/">用AI做一個雙曆生日APP</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E8%87%AA%E5%B7%B1%E7%9A%84%E5%BD%B1%E7%89%87%E7%B6%B2%E7%AB%99/">用AI做一個自己的影片網站</a>
+          </li>
+        
+          <li>
             <a href="/2025/12/14/%E6%B7%BA%E8%AB%87chart-js/">淺談chart.js</a>
           </li>
         
           <li>
             <a href="/2025/12/05/%E6%96%B0%E6%A6%82%E5%BF%B5%E8%88%87%E9%81%8E%E5%BA%A6%E8%A8%AD%E8%A8%88%E7%9A%84%E9%81%B8%E6%93%87/">新概念與過度設計的選擇</a>
-          </li>
-        
-          <li>
-            <a href="/2025/12/02/%E4%B8%80%E9%80%B1%E5%A0%B1%E5%91%8A%EF%BC%8C%E4%BB%A5%E5%8F%8A%E9%A0%90%E8%A8%88%E8%A6%81%E5%AE%8C%E6%88%90%E7%9A%84%E4%BA%8B%E9%A0%85/">一週報告，以及預計要完成的事項</a>
-          </li>
-        
-          <li>
-            <a href="/2025/11/21/%E7%AC%AC%E4%B8%80%E4%BB%BD%E4%BD%9C%E5%93%81%E7%AE%97%E6%98%AF%E7%B5%90%E6%9D%9F%E4%BA%86/">第一份作品算是結束了</a>
-          </li>
-        
-          <li>
-            <a href="/2025/11/19/%E4%B8%8B%E4%B8%80%E5%80%8B%E7%9B%AE%E6%A8%99%EF%BC%8C%E5%AF%A6%E4%BD%9C%E4%B8%80%E5%80%8BC-%E7%9A%84%E5%BE%8C%E7%AB%AF/">下一個目標，實作一個C#的後端</a>
           </li>
         
       </ul>
@@ -651,7 +798,7 @@ phpinfo();
   <div class="outer">
     <div id="footer-info" class="inner">
       
-      &copy; 2025 Niki_wei<br>
+      &copy; 2026 Niki_wei<br>
       Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
     </div>
   </div>

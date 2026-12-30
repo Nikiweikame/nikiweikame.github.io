@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>用AI做影片壓縮工具 | Niki的Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="想做什麼電腦裡有些影片檔案太大，想要把超過1280x720的影片降到720p，減少佔用的空間一開始只是想問怎麼合併兩部mp4，後來問著問著，就變成做一個壓縮影片的小工具 這次一樣是由我提需求、Claude負責寫程式，用的是PowerShell跟FFmpeg 使用流程我不想要全部影片直接壓下去，所以把流程拆成三步  先掃描一遍，找出值得壓縮的影片，產生一份清單 我自己用Excel調整清單，決定哪些要">
+<meta property="og:type" content="article">
+<meta property="og:title" content="用AI做影片壓縮工具">
+<meta property="og:url" content="https://nikiweikame.github.io/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/index.html">
+<meta property="og:site_name" content="Niki的Blog">
+<meta property="og:description" content="想做什麼電腦裡有些影片檔案太大，想要把超過1280x720的影片降到720p，減少佔用的空間一開始只是想問怎麼合併兩部mp4，後來問著問著，就變成做一個壓縮影片的小工具 這次一樣是由我提需求、Claude負責寫程式，用的是PowerShell跟FFmpeg 使用流程我不想要全部影片直接壓下去，所以把流程拆成三步  先掃描一遍，找出值得壓縮的影片，產生一份清單 我自己用Excel調整清單，決定哪些要">
+<meta property="og:locale">
+<meta property="article:published_time" content="2026-12-30T01:28:30.000Z">
+<meta property="article:modified_time" content="2026-12-30T01:28:30.856Z">
+<meta property="article:author" content="Niki_wei">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="diary">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Niki的Blog" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typeface-source-code-pro@0.0.71/index.min.css">
+
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Niki的Blog</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">紀錄了Niki成長的點點滴滴</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Suche"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Suche"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://nikiweikame.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-用AI做影片壓縮工具" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/" class="article-date">
+  <time class="dt-published" datetime="2026-12-30T01:28:30.000Z" itemprop="datePublished">2026-12-30</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      用AI做影片壓縮工具
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1 id="想做什麼"><a href="#想做什麼" class="headerlink" title="想做什麼"></a>想做什麼</h1><p>電腦裡有些影片檔案太大，想要把超過1280x720的影片降到720p，減少佔用的空間<br>一開始只是想問怎麼合併兩部mp4，後來問著問著，就變成做一個壓縮影片的小工具</p>
+<p>這次一樣是由我提需求、Claude負責寫程式，用的是PowerShell跟FFmpeg</p>
+<h1 id="使用流程"><a href="#使用流程" class="headerlink" title="使用流程"></a>使用流程</h1><p>我不想要全部影片直接壓下去，所以把流程拆成三步</p>
+<ol>
+<li>先掃描一遍，找出值得壓縮的影片，產生一份清單</li>
+<li>我自己用Excel調整清單，決定哪些要壓</li>
+<li>最後依照清單的內容壓縮</li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">影片壓縮\</span><br><span class="line">├─ 1-scan.ps1        掃描影片，產生清單</span><br><span class="line">├─ 2-compress.ps1    依照清單壓縮</span><br><span class="line">└─ 說明文件.txt</span><br></pre></td></tr></table></figure>
+
+<p>先掃描，這一步只會讀取，不會動到影片</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">.\1-scan.ps1 &quot;D:\影片&quot;</span><br></pre></td></tr></table></figure>
+
+<p>用Excel打開「壓縮清單.csv」，要壓縮的標Y，不要的標N，存檔後關掉Excel，再執行壓縮</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">.\2-compress.ps1</span><br></pre></td></tr></table></figure>
+
+<h1 id="做了哪些功能"><a href="#做了哪些功能" class="headerlink" title="做了哪些功能"></a>做了哪些功能</h1><ul>
+<li>清單會列出解析度、位元率、檔案大小跟預估壓縮後的大小，推薦的排在最前面</li>
+<li>50MB以上，而且預估可以省下30%以上的才會推薦</li>
+<li>可以個別選擇要不要縮到720p，不縮的話就維持原本的解析度</li>
+<li>直立式影片也能判斷，1080x1920會縮成720x1280</li>
+<li>原檔不會動，新檔放在「壓縮後」資料夾，確認沒問題再自己刪掉原檔</li>
+<li>壓完沒有變小的話，就不保留新檔</li>
+<li>中途停掉再重跑，已經完成的會跳過</li>
+</ul>
+<h1 id="過程中學到的東西"><a href="#過程中學到的東西" class="headerlink" title="過程中學到的東西"></a>過程中學到的東西</h1><h2 id="檔案大小看的是位元率，不是解析度"><a href="#檔案大小看的是位元率，不是解析度" class="headerlink" title="檔案大小看的是位元率，不是解析度"></a>檔案大小看的是位元率，不是解析度</h2><p>檔案大小大約等於位元率乘上影片長度<br>所以就算原本就是720x1280，不改變解析度，重新編碼之後檔案也常常會變小<br>因為手機錄影要即時編碼，通常會給比較高的位元率</p>
+<p>反過來說，從網路上下載的影片大多已經壓縮過了，再壓一次可能不會變小，還會損失畫質<br>所以挑選影片的時候，看位元率會比看解析度準</p>
+<h2 id="crf決定畫質跟大小"><a href="#crf決定畫質跟大小" class="headerlink" title="crf決定畫質跟大小"></a>crf決定畫質跟大小</h2><p>crf的數字越大，檔案越小、畫質越差，這次預設用23<br>每次重新編碼都會損失一些畫質，所以同一部影片不要反覆壓縮</p>
+<h2 id="合併影片不一定要重新編碼"><a href="#合併影片不一定要重新編碼" class="headerlink" title="合併影片不一定要重新編碼"></a>合併影片不一定要重新編碼</h2><p>兩部影片的規格相同，可以直接接起來，速度快、畫質也不變</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ffmpeg -f concat -safe 0 -i list.txt -c copy output.mp4</span><br></pre></td></tr></table></figure>
+<p>list.txt裡面依照順序寫上影片的路徑</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">file &#x27;D:/影片/1.mp4&#x27;</span><br><span class="line">file &#x27;D:/影片/2.mp4&#x27;</span><br></pre></td></tr></table></figure>
+<p>如果解析度或編碼不一樣，就要先統一規格再重新編碼</p>
+<h1 id="還沒完成的部分"><a href="#還沒完成的部分" class="headerlink" title="還沒完成的部分"></a>還沒完成的部分</h1><ul>
+<li>目前只用自動產生的測試短片跑過整個流程，實際影片的畫質跟壓縮效果還要再確認</li>
+<li>手機直拍但是用旋轉標記儲存的影片，還沒有測試過</li>
+<li>HDR影片轉完之後顏色可能會偏淡，需要先試一部</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://nikiweikame.github.io/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/" data-id="cuid8id9ji4H0P6LpmxM9NZA4" data-title="用AI做影片壓縮工具" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/diary/" rel="tag">diary</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E9%9B%99%E6%9B%86%E7%94%9F%E6%97%A5APP/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Älter</strong>
+      <div class="article-nav-title">用AI做一個雙曆生日APP</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tags</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Account-book/" rel="tag">Account book</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/JavaScript/" rel="tag">JavaScript</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/PHP/" rel="tag">PHP</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/back-end/" rel="tag">back-end</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/chartjs/" rel="tag">chartjs</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/diary/" rel="tag">diary</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/js/" rel="tag">js</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/marry/" rel="tag">marry</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/note/" rel="tag">note</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/notes/" rel="tag">notes</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/shopping-cart/" rel="tag">shopping_cart</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/start/" rel="tag">start</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tag Cloud</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/AI/" style="font-size: 13.33px;">AI</a> <a href="/tags/Account-book/" style="font-size: 10px;">Account book</a> <a href="/tags/JavaScript/" style="font-size: 10px;">JavaScript</a> <a href="/tags/PHP/" style="font-size: 10px;">PHP</a> <a href="/tags/back-end/" style="font-size: 16.67px;">back-end</a> <a href="/tags/chartjs/" style="font-size: 10px;">chartjs</a> <a href="/tags/diary/" style="font-size: 20px;">diary</a> <a href="/tags/js/" style="font-size: 10px;">js</a> <a href="/tags/marry/" style="font-size: 10px;">marry</a> <a href="/tags/note/" style="font-size: 10px;">note</a> <a href="/tags/notes/" style="font-size: 10px;">notes</a> <a href="/tags/shopping-cart/" style="font-size: 10px;">shopping_cart</a> <a href="/tags/start/" style="font-size: 10px;">start</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archiv</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/12/">December 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/11/">November 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/10/">October 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/09/">September 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/08/">August 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2023/06/">June 2023</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">letzter Beitrag</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/">用AI做影片壓縮工具</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E9%9B%99%E6%9B%86%E7%94%9F%E6%97%A5APP/">用AI做一個雙曆生日APP</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E8%87%AA%E5%B7%B1%E7%9A%84%E5%BD%B1%E7%89%87%E7%B6%B2%E7%AB%99/">用AI做一個自己的影片網站</a>
+          </li>
+        
+          <li>
+            <a href="/2025/12/14/%E6%B7%BA%E8%AB%87chart-js/">淺談chart.js</a>
+          </li>
+        
+          <li>
+            <a href="/2025/12/05/%E6%96%B0%E6%A6%82%E5%BF%B5%E8%88%87%E9%81%8E%E5%BA%A6%E8%A8%AD%E8%A8%88%E7%9A%84%E9%81%B8%E6%93%87/">新概念與過度設計的選擇</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 Niki_wei<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

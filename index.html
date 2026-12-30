@@ -35,7 +35,7 @@
 
   
   
-<meta name="generator" content="Hexo 6.3.0"></head>
+<meta name="generator" content="Hexo 8.1.1"></head>
 
 <body>
   <div id="container">
@@ -78,6 +78,227 @@
 
       <div class="outer">
         <section id="main">
+  
+    <article id="post-用AI做影片壓縮工具" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/" class="article-date">
+  <time class="dt-published" datetime="2026-12-30T01:28:30.000Z" itemprop="datePublished">2026-12-30</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/">用AI做影片壓縮工具</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1 id="想做什麼"><a href="#想做什麼" class="headerlink" title="想做什麼"></a>想做什麼</h1><p>電腦裡有些影片檔案太大，想要把超過1280x720的影片降到720p，減少佔用的空間<br>一開始只是想問怎麼合併兩部mp4，後來問著問著，就變成做一個壓縮影片的小工具</p>
+<p>這次一樣是由我提需求、Claude負責寫程式，用的是PowerShell跟FFmpeg</p>
+<h1 id="使用流程"><a href="#使用流程" class="headerlink" title="使用流程"></a>使用流程</h1><p>我不想要全部影片直接壓下去，所以把流程拆成三步</p>
+<ol>
+<li>先掃描一遍，找出值得壓縮的影片，產生一份清單</li>
+<li>我自己用Excel調整清單，決定哪些要壓</li>
+<li>最後依照清單的內容壓縮</li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">影片壓縮\</span><br><span class="line">├─ 1-scan.ps1        掃描影片，產生清單</span><br><span class="line">├─ 2-compress.ps1    依照清單壓縮</span><br><span class="line">└─ 說明文件.txt</span><br></pre></td></tr></table></figure>
+
+<p>先掃描，這一步只會讀取，不會動到影片</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">.\1-scan.ps1 &quot;D:\影片&quot;</span><br></pre></td></tr></table></figure>
+
+<p>用Excel打開「壓縮清單.csv」，要壓縮的標Y，不要的標N，存檔後關掉Excel，再執行壓縮</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">.\2-compress.ps1</span><br></pre></td></tr></table></figure>
+
+<h1 id="做了哪些功能"><a href="#做了哪些功能" class="headerlink" title="做了哪些功能"></a>做了哪些功能</h1><ul>
+<li>清單會列出解析度、位元率、檔案大小跟預估壓縮後的大小，推薦的排在最前面</li>
+<li>50MB以上，而且預估可以省下30%以上的才會推薦</li>
+<li>可以個別選擇要不要縮到720p，不縮的話就維持原本的解析度</li>
+<li>直立式影片也能判斷，1080x1920會縮成720x1280</li>
+<li>原檔不會動，新檔放在「壓縮後」資料夾，確認沒問題再自己刪掉原檔</li>
+<li>壓完沒有變小的話，就不保留新檔</li>
+<li>中途停掉再重跑，已經完成的會跳過</li>
+</ul>
+<h1 id="過程中學到的東西"><a href="#過程中學到的東西" class="headerlink" title="過程中學到的東西"></a>過程中學到的東西</h1><h2 id="檔案大小看的是位元率，不是解析度"><a href="#檔案大小看的是位元率，不是解析度" class="headerlink" title="檔案大小看的是位元率，不是解析度"></a>檔案大小看的是位元率，不是解析度</h2><p>檔案大小大約等於位元率乘上影片長度<br>所以就算原本就是720x1280，不改變解析度，重新編碼之後檔案也常常會變小<br>因為手機錄影要即時編碼，通常會給比較高的位元率</p>
+<p>反過來說，從網路上下載的影片大多已經壓縮過了，再壓一次可能不會變小，還會損失畫質<br>所以挑選影片的時候，看位元率會比看解析度準</p>
+<h2 id="crf決定畫質跟大小"><a href="#crf決定畫質跟大小" class="headerlink" title="crf決定畫質跟大小"></a>crf決定畫質跟大小</h2><p>crf的數字越大，檔案越小、畫質越差，這次預設用23<br>每次重新編碼都會損失一些畫質，所以同一部影片不要反覆壓縮</p>
+<h2 id="合併影片不一定要重新編碼"><a href="#合併影片不一定要重新編碼" class="headerlink" title="合併影片不一定要重新編碼"></a>合併影片不一定要重新編碼</h2><p>兩部影片的規格相同，可以直接接起來，速度快、畫質也不變</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ffmpeg -f concat -safe 0 -i list.txt -c copy output.mp4</span><br></pre></td></tr></table></figure>
+<p>list.txt裡面依照順序寫上影片的路徑</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">file &#x27;D:/影片/1.mp4&#x27;</span><br><span class="line">file &#x27;D:/影片/2.mp4&#x27;</span><br></pre></td></tr></table></figure>
+<p>如果解析度或編碼不一樣，就要先統一規格再重新編碼</p>
+<h1 id="還沒完成的部分"><a href="#還沒完成的部分" class="headerlink" title="還沒完成的部分"></a>還沒完成的部分</h1><ul>
+<li>目前只用自動產生的測試短片跑過整個流程，實際影片的畫質跟壓縮效果還要再確認</li>
+<li>手機直拍但是用旋轉標記儲存的影片，還沒有測試過</li>
+<li>HDR影片轉完之後顏色可能會偏淡，需要先試一部</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://nikiweikame.github.io/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/" data-id="cuid8id9ji4H0P6LpmxM9NZA4" data-title="用AI做影片壓縮工具" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/diary/" rel="tag">diary</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-用AI做一個雙曆生日APP" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E9%9B%99%E6%9B%86%E7%94%9F%E6%97%A5APP/" class="article-date">
+  <time class="dt-published" datetime="2026-12-30T01:21:09.000Z" itemprop="datePublished">2026-12-30</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E9%9B%99%E6%9B%86%E7%94%9F%E6%97%A5APP/">用AI做一個雙曆生日APP</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1 id="想做什麼"><a href="#想做什麼" class="headerlink" title="想做什麼"></a>想做什麼</h1><p>有些人過陽曆生日，有些人過農曆生日，也有人兩個都過<br>農曆生日換成陽曆，每年的日期都不一樣，所以我想要一個能同時管理兩種生日，而且會提醒我的APP</p>
+<p>這次一樣是由我提需求、Claude負責寫程式，我先寫了一份規格書，再一個功能一個功能往上加，主要在12&#x2F;28這天完成<br>技術用的是.NET MAUI，先做Android版，資料用SQLite存在手機裡，不需要連網路</p>
+<h1 id="做了哪些功能"><a href="#做了哪些功能" class="headerlink" title="做了哪些功能"></a>做了哪些功能</h1><ul>
+<li>出生年份可以輸入西元年、民國年、天干地支或年齡，也可以不提供</li>
+<li>每個人可以各自選擇每年要過陽曆、農曆還是雙曆</li>
+<li>行事曆可以切換成整年的清單或月曆</li>
+<li>陽曆跟農曆各自設定提醒，包含提前幾天、當天要不要提醒、幾點提醒</li>
+<li>顯示年齡、星座、生肖，以及距離下次生日還有幾天</li>
+<li>備份成檔案，換手機的時候可以還原</li>
+<li>五種主題顏色，也有深色模式</li>
+</ul>
+<h1 id="過程中學到的東西"><a href="#過程中學到的東西" class="headerlink" title="過程中學到的東西"></a>過程中學到的東西</h1><h2 id="農曆年跟陽曆年的分界不一樣"><a href="#農曆年跟陽曆年的分界不一樣" class="headerlink" title="農曆年跟陽曆年的分界不一樣"></a>農曆年跟陽曆年的分界不一樣</h2><p>農曆年是從正月初一開始算，所以年初出生的人，農曆年份可能會比陽曆少一年<br>像是1990&#x2F;1&#x2F;10，農曆是1989年十二月十四，生肖屬蛇而不是屬馬</p>
+<h2 id="閏月生日要怎麼過"><a href="#閏月生日要怎麼過" class="headerlink" title="閏月生日要怎麼過"></a>閏月生日要怎麼過</h2><p>閏月不是每年都有，所以閏五月出生的人，大部分的年份都沒有「閏五月」可以過<br>每個人的習慣不同，所以不讓系統自己決定，而是做成三個選項</p>
+<ul>
+<li>只過本尊月，也就是普通的五月</li>
+<li>有閏五月的那年才過</li>
+<li>有閏五月的那年過兩次，其他年過五月</li>
+</ul>
+<h2 id="陽曆跟農曆生日會撞在同一天"><a href="#陽曆跟農曆生日會撞在同一天" class="headerlink" title="陽曆跟農曆生日會撞在同一天"></a>陽曆跟農曆生日會撞在同一天</h2><p>大約每19年，陽曆生日跟農曆生日會落在同一天<br>分開顯示的話，同一天會出現兩筆一樣的生日，所以畫面上合併成一個，提醒時間也相同的話只會通知一次</p>
+<h2 id="沒有出生年份就不能換算"><a href="#沒有出生年份就不能換算" class="headerlink" title="沒有出生年份就不能換算"></a>沒有出生年份就不能換算</h2><p>有些人不願意提供出生年份，所以加上了「不提供」的選項<br>但是陽曆跟農曆要有年份才能互相換算，所以沒有年份的時候，只能過當初輸入的那一種生日，也不會顯示年齡跟生肖</p>
+<h2 id="提醒只排下一次"><a href="#提醒只排下一次" class="headerlink" title="提醒只排下一次"></a>提醒只排下一次</h2><p>APP不會一次把所有提醒都排好，而是只排最近的一次，響了之後再排下一次<br>這樣農曆跨年的時候不用打開APP也能繼續提醒，重新開機後也會自動重新排程</p>
+<h2 id="備份不一定要登入帳號"><a href="#備份不一定要登入帳號" class="headerlink" title="備份不一定要登入帳號"></a>備份不一定要登入帳號</h2><p>原本以為備份需要連接google帳戶，後來做成匯出檔案，由使用者自己決定要存在手機還是雲端硬碟<br>要注意的是檔案沒有加密，裡面有姓名跟生日，要自己保管好</p>
+<h1 id="還沒完成的部分"><a href="#還沒完成的部分" class="headerlink" title="還沒完成的部分"></a>還沒完成的部分</h1><ul>
+<li>提醒通知、備份到雲端硬碟再還原、Release版，都還沒有在實體手機上完整測試</li>
+<li>生日的分類標籤還沒做</li>
+<li>iOS版先不做，等Android版穩定之後再說</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://nikiweikame.github.io/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E9%9B%99%E6%9B%86%E7%94%9F%E6%97%A5APP/" data-id="cuidZcJHJK4Y0DPg-8wDGBHK_" data-title="用AI做一個雙曆生日APP" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/diary/" rel="tag">diary</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-用AI做一個自己的影片網站" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E8%87%AA%E5%B7%B1%E7%9A%84%E5%BD%B1%E7%89%87%E7%B6%B2%E7%AB%99/" class="article-date">
+  <time class="dt-published" datetime="2026-12-30T01:16:00.000Z" itemprop="datePublished">2026-12-30</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E8%87%AA%E5%B7%B1%E7%9A%84%E5%BD%B1%E7%89%87%E7%B6%B2%E7%AB%99/">用AI做一個自己的影片網站</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1 id="想做什麼"><a href="#想做什麼" class="headerlink" title="想做什麼"></a>想做什麼</h1><p>我想要一個用來看自己電腦裡影片的網站，不用部署到網路上，打開html檔案就能用<br>主要的需求有兩個</p>
+<ul>
+<li>播放器可以調整速度，最高到四倍</li>
+<li>影片丟進資料夾之後，自動產生一個類似youtube的網站</li>
+</ul>
+<p>這次是由我提需求、Claude負責寫程式，從12&#x2F;25做到12&#x2F;28，一個功能一個功能慢慢加上去</p>
+<h1 id="使用方式"><a href="#使用方式" class="headerlink" title="使用方式"></a>使用方式</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">影片網站\</span><br><span class="line">├─ index.html        網站本體</span><br><span class="line">├─ 更新影片.bat       掃描影片、自動轉檔</span><br><span class="line">├─ 手機觀看.bat       讓手機連進來看</span><br><span class="line">├─ _site\            程式檔案</span><br><span class="line">├─ 影片\             一個資料夾就是一個分頁</span><br><span class="line">└─ 短片\</span><br></pre></td></tr></table></figure>
+
+<p>把影片放進資料夾，雙擊「更新影片.bat」，網站就會更新<br>封面圖片跟影片取一樣的檔名就會自動對上，沒有封面的話會改用影片中的一個畫面</p>
+<h1 id="做了哪些功能"><a href="#做了哪些功能" class="headerlink" title="做了哪些功能"></a>做了哪些功能</h1><p>一開始只有播放跟調速，後來邊做邊想到就一直往上加</p>
+<ul>
+<li>播放速度0.1到4倍，快捷鍵每次調整0.1</li>
+<li>滑鼠移到影片上會輪流預覽5個片段，每段5秒</li>
+<li>快捷鍵可以自己設定，也有按鍵提示</li>
+<li>區段循環，像是設定1:00跟2:00，就會一直重複播放這一分鐘</li>
+<li>記住看到哪裡，以及上次播放的時間</li>
+<li>稍後觀看跟播放清單</li>
+<li>播完會出現9宮格推薦，倒數5秒後播下一部，秒數可以調整</li>
+<li>avi、wmv、flv、mpg這些瀏覽器不能播的格式，會用FFmpeg自動轉成mp4，原檔會保留</li>
+<li>mkv會先檢查編碼，需要的時候才轉檔</li>
+<li>同一個Wi-Fi底下，手機輸入6位數密碼就能連到電腦看</li>
+</ul>
+<h1 id="過程中學到的東西"><a href="#過程中學到的東西" class="headerlink" title="過程中學到的東西"></a>過程中學到的東西</h1><h2 id="網頁沒辦法自己讀資料夾"><a href="#網頁沒辦法自己讀資料夾" class="headerlink" title="網頁沒辦法自己讀資料夾"></a>網頁沒辦法自己讀資料夾</h2><p>直接用瀏覽器打開html檔案時，網頁不能自己去掃描電腦裡的資料夾<br>所以做法是先用PowerShell掃描，把影片清單寫成一個videos.js，再讓html用script標籤載入</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;script src=&quot;_site/videos.js&quot;&gt;&lt;/script&gt;</span><br></pre></td></tr></table></figure>
+
+<h2 id="副檔名不代表能不能播"><a href="#副檔名不代表能不能播" class="headerlink" title="副檔名不代表能不能播"></a>副檔名不代表能不能播</h2><p>mkv只是一個容器，裡面的影像跟聲音可以是各種編碼，能不能播要看裡面裝的是什麼<br>所以mkv分成三種處理方式</p>
+<ul>
+<li>影像跟聲音都支援，直接播放</li>
+<li>只有聲音不支援，只轉聲音，影像直接複製，速度快很多</li>
+<li>影像不支援，整部重新轉檔</li>
+</ul>
+<h2 id="資料存在瀏覽器裡"><a href="#資料存在瀏覽器裡" class="headerlink" title="資料存在瀏覽器裡"></a>資料存在瀏覽器裡</h2><p>觀看進度、播放清單、快捷鍵設定都是存在localStorage<br>好處是不需要資料庫，缺點是換瀏覽器或搬移網站資料夾之後就會從頭開始</p>
+<h2 id="給手機看就需要伺服器了"><a href="#給手機看就需要伺服器了" class="headerlink" title="給手機看就需要伺服器了"></a>給手機看就需要伺服器了</h2><p>手機沒辦法直接打開電腦裡的html檔案，所以電腦要開一個小型的伺服器給手機連線<br>既然開放連線就要考慮安全性，所以加上了密碼，連續輸入錯誤5次會暫停5分鐘，也可以設定定期更換密碼<br>不過連線是http沒有加密，所以只適合在家裡的網路使用</p>
+<h1 id="還沒完成的部分"><a href="#還沒完成的部分" class="headerlink" title="還沒完成的部分"></a>還沒完成的部分</h1><ul>
+<li>手機觀看目前只有在電腦上模擬測試，還沒有拿實體手機試過</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://nikiweikame.github.io/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E8%87%AA%E5%B7%B1%E7%9A%84%E5%BD%B1%E7%89%87%E7%B6%B2%E7%AB%99/" data-id="cuidGobEY1oSOxYTkQwSsfhmu" data-title="用AI做一個自己的影片網站" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/diary/" rel="tag">diary</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
   
     <article id="post-淺談chart-js" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
@@ -147,7 +368,7 @@
 </ul>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> cfg = &#123;</span><br><span class="line">  <span class="attr">type</span>: <span class="string">&quot;bar&quot;</span>,</span><br><span class="line">  <span class="attr">data</span>: &#123;</span><br><span class="line">    <span class="attr">labels</span>: [<span class="string">&quot;a&quot;</span>, <span class="string">&quot;b&quot;</span>],</span><br><span class="line">    <span class="attr">datasets</span>: [</span><br><span class="line">      &#123;</span><br><span class="line">        <span class="attr">label</span>: <span class="string">&quot;資料集 A&quot;</span>,</span><br><span class="line">        <span class="attr">data</span>: [<span class="number">20</span>, <span class="number">10</span>],</span><br><span class="line">        <span class="attr">backgroundColor</span>: <span class="string">&quot;rgba(54, 162, 235, 0.5)&quot;</span>,</span><br><span class="line">        <span class="attr">borderColor</span>: <span class="string">&quot;rgb(54, 162, 235)&quot;</span>,</span><br><span class="line">        <span class="attr">borderWidth</span>: <span class="number">1</span>,</span><br><span class="line">      &#125;,</span><br><span class="line">      &#123;</span><br><span class="line">        <span class="attr">label</span>: <span class="string">&quot;資料集 B&quot;</span>,</span><br><span class="line">        <span class="attr">data</span>: [<span class="number">15</span>, <span class="number">25</span>],</span><br><span class="line">        <span class="attr">backgroundColor</span>: <span class="string">&quot;rgba(255, 99, 132, 0.5)&quot;</span>,</span><br><span class="line">        <span class="attr">borderColor</span>: <span class="string">&quot;rgb(255, 99, 132)&quot;</span>,</span><br><span class="line">        <span class="attr">borderWidth</span>: <span class="number">1</span>,</span><br><span class="line">      &#125;,</span><br><span class="line">    ],</span><br><span class="line">  &#125;,</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
 
-<h2 id="options"><a href="#options" class="headerlink" title="options"></a>options</h2><ul>
+<h2 id="options-圖表選項設定"><a href="#options-圖表選項設定" class="headerlink" title="options 圖表選項設定"></a>options 圖表選項設定</h2><ul>
 <li>responsive：是否自動依容器縮放</li>
 </ul>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">options</span>: &#123;</span><br><span class="line">  <span class="attr">responsive</span>: <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
@@ -159,8 +380,7 @@
 </ul>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">options</span>: &#123;</span><br><span class="line">  <span class="attr">maintainAspectRatio</span>: <span class="literal">false</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>true（預設）：維持原始比例</p>
-<p>false：撐滿容器高度（搭配 Bootstrap 很常用）</p>
+<p>true（預設）：維持原始比例<br>false：撐滿容器高度（搭配 Bootstrap 很常用）</p>
 <p>👉 RWD 版面常會關掉</p>
 <ul>
 <li>scales：座標軸設定</li>
@@ -188,7 +408,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/12/14/%E6%B7%BA%E8%AB%87chart-js/" data-id="cmj5dh1jr0000rxbo05p96b6s" data-title="淺談chart.js" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/12/14/%E6%B7%BA%E8%AB%87chart-js/" data-id="cuidDpYUgqFMJ72UURUxKDL1X" data-title="淺談chart.js" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -229,7 +449,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/12/05/%E6%96%B0%E6%A6%82%E5%BF%B5%E8%88%87%E9%81%8E%E5%BA%A6%E8%A8%AD%E8%A8%88%E7%9A%84%E9%81%B8%E6%93%87/" data-id="cmishm89v00000vbo9usq3rnn" data-title="新概念與過度設計的選擇" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/12/05/%E6%96%B0%E6%A6%82%E5%BF%B5%E8%88%87%E9%81%8E%E5%BA%A6%E8%A8%AD%E8%A8%88%E7%9A%84%E9%81%B8%E6%93%87/" data-id="cuid8NoMZTuJlWiRK5kvQ885m" data-title="新概念與過度設計的選擇" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -272,7 +492,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/12/02/%E4%B8%80%E9%80%B1%E5%A0%B1%E5%91%8A%EF%BC%8C%E4%BB%A5%E5%8F%8A%E9%A0%90%E8%A8%88%E8%A6%81%E5%AE%8C%E6%88%90%E7%9A%84%E4%BA%8B%E9%A0%85/" data-id="cmiqvez8f0000n1bogbz6afq1" data-title="一週報告，以及預計要完成的事項" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/12/02/%E4%B8%80%E9%80%B1%E5%A0%B1%E5%91%8A%EF%BC%8C%E4%BB%A5%E5%8F%8A%E9%A0%90%E8%A8%88%E8%A6%81%E5%AE%8C%E6%88%90%E7%9A%84%E4%BA%8B%E9%A0%85/" data-id="cuidRVSLVn-9IuXqrby_WWZO3" data-title="一週報告，以及預計要完成的事項" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -316,7 +536,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/11/21/%E7%AC%AC%E4%B8%80%E4%BB%BD%E4%BD%9C%E5%93%81%E7%AE%97%E6%98%AF%E7%B5%90%E6%9D%9F%E4%BA%86/" data-id="cmi8n9dbl0002zbbo6shigq7n" data-title="第一份作品算是結束了" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/11/21/%E7%AC%AC%E4%B8%80%E4%BB%BD%E4%BD%9C%E5%93%81%E7%AE%97%E6%98%AF%E7%B5%90%E6%9D%9F%E4%BA%86/" data-id="cuidW3BNBMdXaEyFKT5wx3TBJ" data-title="第一份作品算是結束了" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -356,7 +576,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/11/19/%E4%B8%8B%E4%B8%80%E5%80%8B%E7%9B%AE%E6%A8%99%EF%BC%8C%E5%AF%A6%E4%BD%9C%E4%B8%80%E5%80%8BC-%E7%9A%84%E5%BE%8C%E7%AB%AF/" data-id="cmi8n9dbi0000zbboc0g21c4j" data-title="下一個目標，實作一個C#的後端" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/11/19/%E4%B8%8B%E4%B8%80%E5%80%8B%E7%9B%AE%E6%A8%99%EF%BC%8C%E5%AF%A6%E4%BD%9C%E4%B8%80%E5%80%8BC-%E7%9A%84%E5%BE%8C%E7%AB%AF/" data-id="cuidEOG5Gx6ASjFa1Iw0_dUsU" data-title="下一個目標，實作一個C#的後端" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -403,7 +623,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/11/15/%E5%BE%9Econtroller%E5%AF%AB%E5%88%B0DB/" data-id="cmi1eg2ff0000i8bohr6k996m" data-title="從controller寫到DB" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/11/15/%E5%BE%9Econtroller%E5%AF%AB%E5%88%B0DB/" data-id="cuidQ1yvYFSU3x_NsQg0VaEUv" data-title="從controller寫到DB" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -445,131 +665,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/11/14/%E4%B9%85%E9%81%95%E7%9A%84%E9%9D%A2%E8%A9%A6%E7%B5%90%E6%9D%9F%E4%BA%86/" data-id="cmhyqtp5n0000cqbo9f8maix1" data-title="久違的面試結束了" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/diary/" rel="tag">diary</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-減肥計劃實行中" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2025/11/11/%E6%B8%9B%E8%82%A5%E8%A8%88%E5%8A%83%E5%AF%A6%E8%A1%8C%E4%B8%AD/" class="article-date">
-  <time class="dt-published" datetime="2025-11-11T08:46:08.000Z" itemprop="datePublished">2025-11-11</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2025/11/11/%E6%B8%9B%E8%82%A5%E8%A8%88%E5%8A%83%E5%AF%A6%E8%A1%8C%E4%B8%AD/">減肥計劃實行中</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <h1 id="最近開始花點小心思在減重這方面了"><a href="#最近開始花點小心思在減重這方面了" class="headerlink" title="最近開始花點小心思在減重這方面了"></a>最近開始花點小心思在減重這方面了</h1><p>運動的時長遠比運動的強度重要，這是我最近才掌握的正確概念<br>以前一直認為強度很重要，沒想到時長更為重要<br>運動前10-20分主要消耗的是身體的醣類<br>後續才會是消耗脂肪為主，每天持續的低強度運動對減肥也是很有幫助的<br>不顧要稍微注意蛋白質的攝取，攝取過低會降低肌肉量<br>進一步讓身體的每日代謝量下降</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/11/11/%E6%B8%9B%E8%82%A5%E8%A8%88%E5%8A%83%E5%AF%A6%E8%A1%8C%E4%B8%AD/" data-id="cmhuc3l2n0000nhboco30aw50" data-title="減肥計劃實行中" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/diary/" rel="tag">diary</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-突然收到南科的面試邀約" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2025/11/10/%E7%AA%81%E7%84%B6%E6%94%B6%E5%88%B0%E5%8D%97%E7%A7%91%E7%9A%84%E9%9D%A2%E8%A9%A6%E9%82%80%E7%B4%84/" class="article-date">
-  <time class="dt-published" datetime="2025-11-10T03:58:34.000Z" itemprop="datePublished">2025-11-10</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2025/11/10/%E7%AA%81%E7%84%B6%E6%94%B6%E5%88%B0%E5%8D%97%E7%A7%91%E7%9A%84%E9%9D%A2%E8%A9%A6%E9%82%80%E7%B4%84/">突然收到南科的面試邀約</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>我原本想要看看有沒有vue&#x2F;php的工作的，沒想到突然收到南科那邊的公司面試邀請<br>要求的技術是後端部分C#&#x2F;ASP.NET是我碰過但是有不好回憶的語言，感謝前公司的栽培<br>前端部分倒沒什麼問題，ts&#x2F;react&#x2F;vue我都碰過，下午就要第一階段的面試不知道會有怎麼樣的結果</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/11/10/%E7%AA%81%E7%84%B6%E6%94%B6%E5%88%B0%E5%8D%97%E7%A7%91%E7%9A%84%E9%9D%A2%E8%A9%A6%E9%82%80%E7%B4%84/" data-id="cmhsme4gt0000iebo1u1b677c" data-title="突然收到南科的面試邀約" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
-      
-      
-      
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/diary/" rel="tag">diary</a></li></ul>
-
-    </footer>
-  </div>
-  
-</article>
-
-
-
-  
-    <article id="post-與遲到大王的高雄遊" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <a href="/2025/11/08/%E8%88%87%E9%81%B2%E5%88%B0%E5%A4%A7%E7%8E%8B%E7%9A%84%E9%AB%98%E9%9B%84%E9%81%8A/" class="article-date">
-  <time class="dt-published" datetime="2025-11-08T12:49:09.000Z" itemprop="datePublished">2025-11-08</time>
-</a>
-    
-  </div>
-  <div class="article-inner">
-    
-    
-      <header class="article-header">
-        
-  
-    <h1 itemprop="name">
-      <a class="p-name article-title" href="/2025/11/08/%E8%88%87%E9%81%B2%E5%88%B0%E5%A4%A7%E7%8E%8B%E7%9A%84%E9%AB%98%E9%9B%84%E9%81%8A/">與遲到大王的高雄遊</a>
-    </h1>
-  
-
-      </header>
-    
-    <div class="e-content article-entry" itemprop="articleBody">
-      
-        <p>今天被遲到大王約去高雄玩，沒有意外的他又遲到了，<br>我今天算錯時間，為了不要遲到，我從原本的上車車站-大橋，改為台南火車站這個大站，<br>幾乎是用跑的進車站上月台，途中還小撞到不少人，真的很抱歉撞到你們了<br>差點來不及準時到約定的地點高雄的新左營站，<br>算了這次僅遲到15分，對遲到大王來說算是還不錯了<br>雖然他很想去看電影，不過也不知道要看什麼，<br>就沒有先去查場次訂票，<br>晚餐也樣子又被他凹成鐵板燒，不過先說好下次要去試試<br>那家感覺很厲害的小火鍋(<a target="_blank" rel="noopener" href="https://maps.app.goo.gl/zLrmVgZZ37HA51eZ9">鍋醬</a>)，<br>我個人是蠻偏愛小火鍋的，畢竟是便宜可以吃到飽的好物，<br>而且那家店還有綠豆湯當噱頭，讓我這個甜食控非常想嘗試，</p>
-<p>順便說因為他好像很累，看電影大概會睡著吧，於是電影行臨時應改為<br>電影院旁店的按摩椅休息，雖然我不太能放鬆不適合按摩，就只讓他好好休息享受了</p>
-
-      
-    </div>
-    <footer class="article-footer">
-      <a data-url="https://nikiweikame.github.io/2025/11/08/%E8%88%87%E9%81%B2%E5%88%B0%E5%A4%A7%E7%8E%8B%E7%9A%84%E9%AB%98%E9%9B%84%E9%81%8A/" data-id="cmhqam2sx0000chbod1ru136n" data-title="與遲到大王的高雄遊" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
+      <a data-url="https://nikiweikame.github.io/2025/11/14/%E4%B9%85%E9%81%95%E7%9A%84%E9%9D%A2%E8%A9%A6%E7%B5%90%E6%9D%9F%E4%BA%86/" data-id="cuidJiYB1ct-WhJCx58NI_C27" data-title="久違的面試結束了" class="article-share-link"><span class="fa fa-share">Teilen</span></a>
       
       
       
@@ -587,7 +683,7 @@
 
   <nav id="page-nav">
     
-    <span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><a class="page-number" href="/page/3/">3</a><span class="space">&hellip;</span><a class="page-number" href="/page/5/">5</a><a class="extend next" rel="next" href="/page/2/">weiter &raquo;</a>
+    <span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><a class="page-number" href="/page/3/">3</a><span class="space">&hellip;</span><a class="page-number" href="/page/6/">6</a><a class="extend next" rel="next" href="/page/2/">weiter &raquo;</a>
   </nav>
 
 </section>
@@ -620,7 +716,7 @@
   <div class="widget-wrap">
     <h3 class="widget-title">Archiv</h3>
     <div class="widget">
-      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/12/">December 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/11/">November 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/10/">October 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/09/">September 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/08/">August 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2023/06/">June 2023</a></li></ul>
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/12/">December 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/11/">November 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/10/">October 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/09/">September 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/08/">August 2025</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2023/06/">June 2023</a></li></ul>
     </div>
   </div>
 
@@ -633,23 +729,23 @@
       <ul>
         
           <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E5%BD%B1%E7%89%87%E5%A3%93%E7%B8%AE%E5%B7%A5%E5%85%B7/">用AI做影片壓縮工具</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E9%9B%99%E6%9B%86%E7%94%9F%E6%97%A5APP/">用AI做一個雙曆生日APP</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/30/%E7%94%A8AI%E5%81%9A%E4%B8%80%E5%80%8B%E8%87%AA%E5%B7%B1%E7%9A%84%E5%BD%B1%E7%89%87%E7%B6%B2%E7%AB%99/">用AI做一個自己的影片網站</a>
+          </li>
+        
+          <li>
             <a href="/2025/12/14/%E6%B7%BA%E8%AB%87chart-js/">淺談chart.js</a>
           </li>
         
           <li>
             <a href="/2025/12/05/%E6%96%B0%E6%A6%82%E5%BF%B5%E8%88%87%E9%81%8E%E5%BA%A6%E8%A8%AD%E8%A8%88%E7%9A%84%E9%81%B8%E6%93%87/">新概念與過度設計的選擇</a>
-          </li>
-        
-          <li>
-            <a href="/2025/12/02/%E4%B8%80%E9%80%B1%E5%A0%B1%E5%91%8A%EF%BC%8C%E4%BB%A5%E5%8F%8A%E9%A0%90%E8%A8%88%E8%A6%81%E5%AE%8C%E6%88%90%E7%9A%84%E4%BA%8B%E9%A0%85/">一週報告，以及預計要完成的事項</a>
-          </li>
-        
-          <li>
-            <a href="/2025/11/21/%E7%AC%AC%E4%B8%80%E4%BB%BD%E4%BD%9C%E5%93%81%E7%AE%97%E6%98%AF%E7%B5%90%E6%9D%9F%E4%BA%86/">第一份作品算是結束了</a>
-          </li>
-        
-          <li>
-            <a href="/2025/11/19/%E4%B8%8B%E4%B8%80%E5%80%8B%E7%9B%AE%E6%A8%99%EF%BC%8C%E5%AF%A6%E4%BD%9C%E4%B8%80%E5%80%8BC-%E7%9A%84%E5%BE%8C%E7%AB%AF/">下一個目標，實作一個C#的後端</a>
           </li>
         
       </ul>
@@ -665,7 +761,7 @@
   <div class="outer">
     <div id="footer-info" class="inner">
       
-      &copy; 2025 Niki_wei<br>
+      &copy; 2026 Niki_wei<br>
       Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
     </div>
   </div>
